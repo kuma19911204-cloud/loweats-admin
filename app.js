@@ -148,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="card-header">
                         <h3 class="card-title"><i class="ri-download-cloud-2-line"></i> 백엔드(DB)에서 가져온 주문</h3>
                         <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" onclick="window.location.href='/api/wms/ezstorage/export'"><i class="ri-file-excel-line text-brand"></i> 이지스토리지 발주생성</button>
                             <button class="btn btn-outline"><i class="ri-refresh-line"></i> 새로고침</button>
                             <button class="btn btn-primary"><i class="ri-truck-line"></i> 일괄 출고</button>
                         </div>
@@ -191,9 +192,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             container.innerHTML = `
                 <div class="glass-card">
-                    <div class="card-header">
-                        <h3 class="card-title"><i class="ri-stack-line"></i> 백엔드(DB)에서 가져온 재고</h3>
-                        <button class="btn btn-primary"><i class="ri-add-line"></i> 품목 추가</button>
+                    <div class="card-header" style="justify-content: space-between;">
+                        <h3 class="card-title"><i class="ri-stack-line"></i> 통합 백엔드 연동 재고</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline text-brand" onclick="window.syncEzstorageInventory(this)"><i class="ri-refresh-line"></i> 딜핏(3PL) 실시간 동기화</button>
+                            <button class="btn btn-primary"><i class="ri-add-line"></i> 품목 추가</button>
+                        </div>
                     </div>
                     <div class="data-table-wrapper">
                         <table class="data-table">
@@ -253,6 +257,26 @@ document.addEventListener('DOMContentLoaded', () => {
             chartInstances.push(salesChart, channelChart);
         }
     }
+
+    window.syncEzstorageInventory = async function(btn) {
+        btn.innerHTML = `<i class="ri-loader-4-line ri-spin"></i> 딜핏 연결중...`;
+        btn.disabled = true;
+        try {
+            const resp = await fetch('/api/wms/ezstorage/inventory');
+            const data = await resp.json();
+            if (!data.synced) {
+                alert(data.message);
+            } else {
+                alert("재고 수량이 업데이트되었습니다!");
+                loadView('inventory');
+            }
+        } catch(e) {
+            alert("서버 연결에 실패했습니다.");
+        } finally {
+            btn.innerHTML = `<i class="ri-refresh-line"></i> 딜핏(3PL) 실시간 동기화`;
+            btn.disabled = false;
+        }
+    };
 
     loadView('dashboard');
 });
